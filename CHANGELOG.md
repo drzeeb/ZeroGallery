@@ -18,6 +18,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `publish.yml` no longer rebuilds and re-signs the app from scratch (duplicating everything `release.yml` already did) - it now downloads the exact `.aab` already built, signed and attached to that tag's GitHub Release by `release.yml`, completely unmodified, and hands that same file straight to fastlane. This is the actual point of having two separate workflows: retrying a failed Play Store upload no longer needs the release keystore secrets at all in this job, and can never produce a bundle that differs byte-for-byte from the one already published as a GitHub Release for that version. Dropped the now-pointless `bundle` input (re-attaching an artifact that's already attached) along with all the build/sign/Gradle/JDK steps this workflow never needed in the first place
 
+### Dependencies
+
+- Renovate-managed bumps: AGP 9.5.3, Kotlin 2.5.0, AndroidX Core KTX 1.19.1, Compose BOM 2026.12.00 (Compose 1.13.1 - needed bumping `compileSdk` to 37.1, see `app/build.gradle.kts`), AndroidX Lifecycle 2.11.1, Coil 3.6.3, Media3 1.11.1, Mockito 5.25.0, `ruby/setup-ruby`'s Ruby to 4.0.10
+
 ## [1.0.0] - 2026-08-30
 
 ### Added
