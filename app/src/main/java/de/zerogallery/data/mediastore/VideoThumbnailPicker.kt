@@ -4,7 +4,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.os.Build
 import android.util.Size
+import androidx.annotation.RequiresApi
 
 /**
  * Rescues video thumbnails that would otherwise show an almost entirely black tile. Some clips
@@ -67,9 +69,16 @@ internal object VideoThumbnailPicker {
      * returning the first one that isn't [isMostlyBlack], or the *first successfully decoded*
      * frame if every candidate is - better to show some real frame from the video than nothing,
      * or than silently keeping an all-black one when a non-black alternative couldn't be found in
-     * time. Returns `null` only if no frame could be decoded at all (corrupt/unsupported file,
+     * Returns `null` only if no frame could be decoded at all (corrupt/unsupported file,
      * permission revoked, ...).
+     *
+     * Only ever called from [MediaThumbnailFetcher.fetch] (`@RequiresApi(Build.VERSION_CODES.Q)`,
+     * i.e. API 29+), well above [getScaledFrameAtTime]'s own API 27 requirement - spelled out
+     * again here regardless, since lint's `NewApi` check can't follow that guarantee across the
+     * function call boundary (same reasoning as [MediaDeleter.createDeleteRequest]'s explicit SDK
+     * check).
      */
+    @RequiresApi(Build.VERSION_CODES.O_MR1)
     fun pickNonBlackFrame(uri: Uri, context: Context, size: Size): Bitmap? {
         val retriever = MediaMetadataRetriever()
         return try {
