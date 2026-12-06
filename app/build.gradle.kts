@@ -18,8 +18,13 @@ val releaseSigningConfigured = !releaseKeystorePath.isNullOrBlank()
 
 android {
     namespace = "de.zerogallery"
+    // minorApiLevel = 1: androidx.compose 1.13.1 (Compose BOM 2026.12.00+) requires compiling
+    // against android-37.1, not just android-37.0 - a minor platform revision within API 37
+    // itself, unrelated to minSdk/targetSdk (which stay as-is; see their own comments below).
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
