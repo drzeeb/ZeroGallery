@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.util.Size
 import androidx.annotation.RequiresApi
+import androidx.core.graphics.get
 
 /**
  * Rescues video thumbnails that would otherwise show an almost entirely black tile. Some clips
@@ -46,7 +47,7 @@ internal object VideoThumbnailPicker {
         while (x < bitmap.width) {
             var y = 0
             while (y < bitmap.height) {
-                val pixel = bitmap.getPixel(x, y)
+                val pixel = bitmap[x, y]
                 // Standard (ITU-R BT.601) perceptual luma weighting - cheap integer math, no need
                 // for anything fancier just to tell "black" from "not black".
                 val luma = (

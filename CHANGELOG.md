@@ -22,6 +22,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Renovate-managed bumps: AGP 9.5.3, Kotlin 2.5.0, AndroidX Core KTX 1.19.1, Compose BOM 2026.12.00 (Compose 1.13.1 - needed bumping `compileSdk` to 37.1, see `app/build.gradle.kts`), AndroidX Lifecycle 2.11.1, Coil 3.6.3, Media3 1.11.1, Mockito 5.25.0, `ruby/setup-ruby`'s Ruby to 4.0.10
 
+### Cleanup
+
+- Fixed every remaining Android Lint warning (36 warnings down to 0): added the missing CLDR "many" plural quantity to `selection_count`/`delete_confirm_body`/`delete_confirm_action`/`media_folder_item_count` for es/fr/it/pt, merged the now-unnecessary `values-v23/themes.xml` override into `values/themes.xml` (minSdk has been 26 for a while), removed the unused `black`/`white` color resources, switched `VideoThumbnailPicker` to the `Bitmap.get` KTX operator, and switched `rememberWindowWidthSizeClass` from `Configuration.screenWidthDp` to `LocalWindowInfo.current.containerSize` (correctly reflects this composition's actual container in multi-window/split-screen, where the former can disagree). The one remaining informational lint check, `SelectedPhotoAccess`, is now explicitly suppressed in `app/lint.xml` with an explanation: a full gallery app has no sensible reduced-functionality fallback for Android 14's partial-photo-selection permission
+
 ## [1.0.0] - 2026-08-30
 
 ### Added
