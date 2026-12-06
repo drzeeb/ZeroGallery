@@ -35,8 +35,6 @@ ZeroGallery **deliberately does not** declare `android.permission.INTERNET`. Thi
 
 ## 📦 Installation
 
-ZeroGallery 1.0.0 is being prepared for release on the **Google Play Store**.
-
 ```bash
 git clone https://github.com/drzeeb/ZeroGallery.git
 cd ZeroGallery
@@ -52,9 +50,8 @@ cd ZeroGallery
 - [x] Detail viewer & video player
 - [x] Grouping by date/folder, fast scroll
 - [x] Delete & share photos/videos
-- [x] Hidden (dot-prefixed) folder support via the Storage Access Framework
+- [x] Hidden (dot-prefixed) folder support via the "All files access" permission
 - [x] Signed release builds, automated release/publish pipeline
-- [ ] Play Store submission (1.0.0)
 
 See [CHANGELOG.md](CHANGELOG.md) for a detailed history of changes.
 
