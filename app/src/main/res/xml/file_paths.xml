@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backs the FileProvider declared in AndroidManifest.xml. "." covers the whole of external
+     storage, matching exactly what HiddenMediaScanner is already allowed to read from via the
+     MANAGE_EXTERNAL_STORAGE permission - anything narrower here would just fail to resolve a
+     content:// uri for files outside whatever subset was declared. -->
+<paths>
+    <external-path name="external_storage_root" path="." />
+</paths>
+

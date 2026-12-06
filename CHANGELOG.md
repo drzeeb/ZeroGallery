@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Hidden folders (the "show hidden folders" toggle in the folder view) are read via the "All files access" special permission (`MANAGE_EXTERNAL_STORAGE`) again instead of the Storage Access Framework folder picker: `HiddenMediaScanner` now does a plain recursive filesystem walk of all of external storage looking for dot-prefixed folders, with no per-folder picking step needed beforehand - turning the toggle on for the first time now goes straight to the system's "All files access" settings screen for this app instead. This trades away the narrower, Play-Store-friendlier permission scope for a much simpler one-permission, zero-setup experience, now that a Play Store/F-Droid release is no longer being pursued. `HiddenFolderAccess` (the persisted per-folder SAF grants) and the "Manage hidden folders" dialog are both gone entirely - there's nothing left to individually manage, just the one permission. Hidden items are now exposed as `FileProvider` `content://` uris (a new `MediaItem.file` field holds the backing raw file for deletion) rather than SAF document uris, backed by a new `FileProvider` declaration and `file_paths.xml`
+
 ### Fixed
 
 - `publish.yml` no longer rebuilds and re-signs the app from scratch (duplicating everything `release.yml` already did) - it now downloads the exact `.aab` already built, signed and attached to that tag's GitHub Release by `release.yml`, completely unmodified, and hands that same file straight to fastlane. This is the actual point of having two separate workflows: retrying a failed Play Store upload no longer needs the release keystore secrets at all in this job, and can never produce a bundle that differs byte-for-byte from the one already published as a GitHub Release for that version. Dropped the now-pointless `bundle` input (re-attaching an artifact that's already attached) along with all the build/sign/Gradle/JDK steps this workflow never needed in the first place

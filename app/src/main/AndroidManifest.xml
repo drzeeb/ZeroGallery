@@ -11,14 +11,15 @@
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
 
-    <!-- Deliberately no MANAGE_EXTERNAL_STORAGE ("All files access") permission: the folder
-         view's "show hidden folders" toggle used to need it to read dot-prefixed folders
-         MediaStore never indexes, but that's broad, whole-device-storage access for the sake of
-         one narrow feature - exactly what Google Play's review explicitly polices for apps (like
-         a gallery) whose core functionality doesn't otherwise need it. HiddenMediaScanner now
-         reads via the Storage Access Framework instead (see HiddenFolderAccess), scoped to just
-         the one folder the user explicitly picks via the system's own folder picker, which needs
-         no manifest permission at all. -->
+    <!-- "All files access" special permission (API 30+), opted into deliberately: the folder
+         view's "show hidden folders" toggle needs it to read dot-prefixed folders MediaStore
+         never indexes at all (see HiddenMediaScanner) - there is no narrower API that can do this.
+         Below API 30 it's covered by READ_EXTERNAL_STORAGE above instead. tools:ignore
+         suppresses lint's ScopedStorage warning, which assumes every app can avoid this; this one
+         specifically can't for this one feature. -->
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
 
     <!-- Media3/ExoPlayer's manifest requests this to detect connection type for adaptive
          streaming, which ZeroGallery never does (local playback only). Stripped to keep the
@@ -26,6 +27,16 @@
     <uses-permission
         android:name="android.permission.ACCESS_NETWORK_STATE"
         tools:node="remove" />
+
+    <!-- Lets MediaPermissions.allFilesAccessSettingsIntent's resolveActivity call actually find
+         the per-app "All files access" Settings screen on API 30+, which package-visibility
+         restrictions would otherwise hide from this app entirely regardless of
+         MANAGE_EXTERNAL_STORAGE being declared above. -->
+    <queries>
+        <intent>
+            <action android:name="android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION" />
+        </intent>
+    </queries>
 
 
     <application
@@ -58,6 +69,21 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Exposes HiddenMediaScanner's raw java.io.File-backed items (see MediaItem.file) as
+             shareable content:// uris to other apps, same as regular MediaStore items already
+             are - a bare file:// uri can't be granted to another app's process at all. Scoped
+             to the whole of external storage (see file_paths.xml) since that's exactly where
+             MANAGE_EXTERNAL_STORAGE already lets this app read from anyway. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

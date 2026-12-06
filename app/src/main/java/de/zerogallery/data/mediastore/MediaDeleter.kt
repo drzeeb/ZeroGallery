@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.IntentSender
 import android.net.Uri
 import android.os.Build
-import android.provider.DocumentsContract
 import android.provider.MediaStore
 import de.zerogallery.domain.model.MediaItem
 import de.zerogallery.domain.model.MediaSource
@@ -20,9 +19,9 @@ import de.zerogallery.domain.model.MediaSource
  *   no dialog at all.
  * - [MediaSource.HIDDEN_FOLDER] (see [de.zerogallery.data.filesystem.HiddenMediaScanner]): never
  *   indexed by `MediaStore` in the first place, so there's no scoped-storage delete-request flow
- *   for it at all - [delete] instead deletes the underlying Storage-Access-Framework document
- *   directly, the same way that scanner reads it (both rely on
- *   [de.zerogallery.data.filesystem.HiddenFolderAccess]'s persisted, user-granted permission).
+ *   for it at all - [delete] instead deletes the underlying [MediaItem.file] directly via plain
+ *   [java.io.File.delete], the same way that scanner reads it (both rely on the "All files
+ *   access" special permission).
  */
 object MediaDeleter {
 
@@ -60,11 +59,8 @@ object MediaDeleter {
         for (item in items) {
             val deleted = try {
                 when (item.source) {
-                    MediaSource.HIDDEN_FOLDER ->
-                        DocumentsContract.deleteDocument(context.contentResolver, item.uri)
-
-                    MediaSource.MEDIA_STORE ->
-                        context.contentResolver.delete(item.uri, null, null) > 0
+                    MediaSource.HIDDEN_FOLDER -> item.file?.delete() == true
+                    MediaSource.MEDIA_STORE -> context.contentResolver.delete(item.uri, null, null) > 0
                 }
             } catch (e: Exception) {
                 false

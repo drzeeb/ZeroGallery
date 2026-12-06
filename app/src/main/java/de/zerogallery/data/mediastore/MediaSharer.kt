@@ -11,9 +11,7 @@ import de.zerogallery.domain.model.MediaType
  *
  * Every [MediaItem.uri] is already a plain, directly shareable `content://` uri - regular
  * `MediaStore` items' as-is, and [de.zerogallery.data.filesystem.HiddenMediaScanner]'s items via
- * the Storage Access Framework document tree the user picked (see
- * [de.zerogallery.data.filesystem.HiddenFolderAccess]) - so no rewriting (e.g. via `FileProvider`,
- * needed back when hidden items were raw `file://` paths) is needed for either.
+ * `FileProvider` - so no rewriting is needed for either here.
  */
 object MediaSharer {
 
