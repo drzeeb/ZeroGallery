@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import de.zerogallery.R
+import de.zerogallery.data.mediastore.MediaThumbnailRequest
 import de.zerogallery.domain.model.MediaItem
 import de.zerogallery.domain.model.MediaType
 import de.zerogallery.ui.util.WindowWidthSizeClass
@@ -268,7 +269,7 @@ private fun FolderGridItem(folder: MediaGroup, onClick: () -> Unit) {
         val cover = folder.items.firstOrNull()
         if (cover != null) {
             AsyncImage(
-                model = cover.uri,
+                model = MediaThumbnailRequest(cover.uri, cover.mediaType == MediaType.VIDEO),
                 contentDescription = folder.label,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
@@ -333,7 +334,7 @@ private fun MediaGridItem(
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     ) {
         AsyncImage(
-            model = item.uri,
+            model = MediaThumbnailRequest(item.uri, item.mediaType == MediaType.VIDEO),
             contentDescription = item.displayName,
             contentScale = ContentScale.Crop,
             modifier = Modifier
