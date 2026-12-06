@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Video grid/folder-cover thumbnails that would otherwise show an almost entirely black frame (some clips genuinely open on a black/fade-in frame, e.g. a flash going off or footage starting in a dark room) are now detected (`VideoThumbnailPicker.isMostlyBlack`, a coarse pixel-sampling heuristic) and replaced with an alternative frame decoded further into the clip (10%/25%/50% of its duration) instead - only ever attempted for videos, and only once the first candidate frame actually looks black, so this adds no overhead to the common case of a perfectly fine thumbnail
+
 ### Changed
 
 - Hidden folders (the "show hidden folders" toggle in the folder view) are read via the "All files access" special permission (`MANAGE_EXTERNAL_STORAGE`) again instead of the Storage Access Framework folder picker: `HiddenMediaScanner` now does a plain recursive filesystem walk of all of external storage looking for dot-prefixed folders, with no per-folder picking step needed beforehand - turning the toggle on for the first time now goes straight to the system's "All files access" settings screen for this app instead. This trades away the narrower, Play-Store-friendlier permission scope for a much simpler one-permission, zero-setup experience, now that a Play Store/F-Droid release is no longer being pursued. `HiddenFolderAccess` (the persisted per-folder SAF grants) and the "Manage hidden folders" dialog are both gone entirely - there's nothing left to individually manage, just the one permission. Hidden items are now exposed as `FileProvider` `content://` uris (a new `MediaItem.file` field holds the backing raw file for deletion) rather than SAF document uris, backed by a new `FileProvider` declaration and `file_paths.xml`
