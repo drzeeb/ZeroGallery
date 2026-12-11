@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.IntentSender
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.provider.MediaStore
 import de.zerogallery.domain.model.MediaItem
 import de.zerogallery.domain.model.MediaSource
@@ -30,18 +31,47 @@ object MediaDeleter {
      * confirmation dialog (see [createDeleteRequest]) - always `false` below API 30, where scoped
      * storage doesn't apply yet, in which case [delete] can remove it directly instead, with no
      * dialog at all.
+     *
+     * Also `false` whenever the app already holds the "All files access" special permission
+     * ([isExternalStorageManager], granted for [de.zerogallery.data.filesystem.HiddenMediaScanner]'s
+     * hidden-folder support): Android then auto-confirms [createDeleteRequest]'s [IntentSender]
+     * immediately, with *no dialog ever shown to the user at all* - if this returned `true`
+     * regardless, the caller would (wrongly) skip its own confirmation dialog too, assuming the
+     * system would show one, and the delete would go through completely silently with no
+     * confirmation whatsoever.
+     *
+     * [isExternalStorageManager] defaults to the real [Environment.isExternalStorageManager] check
+     * and [sdkInt] to the real [Build.VERSION.SDK_INT] - both only exist as parameters so tests can
+     * inject fixed values instead of either (a plain JVM unit test's `android.jar` stub always
+     * reports [Build.VERSION.SDK_INT] as `0`, and can't call real framework methods like
+     * [Environment.isExternalStorageManager] at all), with no Android-framework stubbing needed to
+     * unit-test this.
      */
-    fun needsSystemConfirmation(context: Context): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+    fun needsSystemConfirmation(
+        context: Context,
+        isExternalStorageManager: Boolean = sdkIntAtLeastR() && Environment.isExternalStorageManager(),
+        sdkInt: Int = Build.VERSION.SDK_INT,
+    ): Boolean = sdkInt >= Build.VERSION_CODES.R && !isExternalStorageManager
+
+    private fun sdkIntAtLeastR() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
     /**
      * Returns the confirmation [IntentSender] for deleting [uris] (must all be `content://`
      * `MediaStore` uris), or `null` if none is actually needed (see [needsSystemConfirmation]) or
-     * if [uris] is empty. The explicit SDK check duplicates part of [needsSystemConfirmation]'s
-     * condition - lint's `NewApi` check can't follow that guarantee across the function call, so
-     * it's spelled out again here directly guarding the API 30+ call.
+     * if [uris] is empty. Gated on the real [Build.VERSION.SDK_INT] (not just the [sdkInt]
+     * parameter) so lint's `NewApi` check can see the API 30+ guard directly, rather than through
+     * a parameter it can't trace back to a real SDK check.
      */
-    fun createDeleteRequest(context: Context, uris: List<Uri>): IntentSender? {
-        if (uris.isEmpty() || Build.VERSION.SDK_INT < Build.VERSION_CODES.R || !needsSystemConfirmation(context)) {
+    fun createDeleteRequest(
+        context: Context,
+        uris: List<Uri>,
+        isExternalStorageManager: Boolean = sdkIntAtLeastR() && Environment.isExternalStorageManager(),
+        sdkInt: Int = Build.VERSION.SDK_INT,
+    ): IntentSender? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R ||
+            uris.isEmpty() ||
+            !needsSystemConfirmation(context, isExternalStorageManager, sdkInt)
+        ) {
             return null
         }
         return MediaStore.createDeleteRequest(context.contentResolver, uris).intentSender

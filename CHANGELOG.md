@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Deleting a `MediaSource.MEDIA_STORE` item while the app already holds the "All files access" special permission (`MANAGE_EXTERNAL_STORAGE`, used for hidden folders) skipped ZeroGallery's own confirmation dialog entirely and deleted it immediately with no confirmation of any kind - on API 30+, `MediaDeleter.needsSystemConfirmation` only checked the SDK level, but Android auto-confirms the system's scoped-storage delete request with no dialog shown at all whenever that permission is already granted. It now also accounts for `Environment.isExternalStorageManager`, so the app's own dialog is shown instead whenever the system won't show one
+
 ## [1.1.1] - 2026-12-11
 
 ### Changed
