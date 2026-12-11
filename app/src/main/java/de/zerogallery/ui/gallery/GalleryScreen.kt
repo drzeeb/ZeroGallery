@@ -127,6 +127,11 @@ fun GalleryRoute(viewModel: GalleryViewModel) {
         mutableStateOf(emptySet<Long>())
     }
     var pendingDeleteItems by remember { mutableStateOf<List<MediaItem>?>(null) }
+    // Stashed by performDelete() for the MEDIA_STORE items of a batch that still needs the
+    // system's own scoped-storage confirmation (see createDeleteRequest) - deleteRequestLauncher's
+    // callback only learns the *result code* of that confirmation, not which items it was for, so
+    // it can't otherwise tell GalleryViewModel which ids to optimistically hide once confirmed.
+    var pendingSystemDeleteIds by remember { mutableStateOf<List<Long>>(emptyList()) }
     val saveableStateHolder = rememberSaveableStateHolder()
 
 
@@ -155,38 +160,47 @@ fun GalleryRoute(viewModel: GalleryViewModel) {
         contract = ActivityResultContracts.StartIntentSenderForResult(),
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            viewModel.refresh()
+            viewModel.onItemsDeleted(pendingSystemDeleteIds)
             selectedIds = emptySet()
             selectedIndex = null
         }
+        pendingSystemDeleteIds = emptyList()
     }
 
     fun performDelete(items: List<MediaItem>) {
         val (hiddenFolderItems, mediaStoreItems) = items.partition { it.source == MediaSource.HIDDEN_FOLDER }
         if (hiddenFolderItems.isNotEmpty()) {
             MediaDeleter.delete(context, hiddenFolderItems)
+            viewModel.onItemsDeleted(hiddenFolderItems.map { it.id })
         }
         val deleteRequest = MediaDeleter.createDeleteRequest(context, mediaStoreItems.map { it.uri })
         if (deleteRequest != null) {
+            pendingSystemDeleteIds = mediaStoreItems.map { it.id }
             deleteRequestLauncher.launch(IntentSenderRequest.Builder(deleteRequest).build())
         } else {
             if (mediaStoreItems.isNotEmpty()) {
                 MediaDeleter.delete(context, mediaStoreItems)
+                viewModel.onItemsDeleted(mediaStoreItems.map { it.id })
             }
-            viewModel.refresh()
             selectedIds = emptySet()
             selectedIndex = null
         }
     }
 
     // Skips the app's own confirmation dialog whenever Android will already show its own
-    // scoped-storage confirmation for the items being deleted (MediaDeleter.needsSystemConfirmation)
-    // - asking the user twice in a row to confirm the same deletion is redundant and confusing.
-    // That's only true for MediaSource.MEDIA_STORE items on API 30+ though: below that, or for
-    // MediaSource.HIDDEN_FOLDER items on any API level, there's no such system dialog at all - so
-    // the app's own dialog is shown instead, as the only safety net left.
+    // scoped-storage confirmation for *every* item being deleted (MediaDeleter
+    // .needsSystemConfirmation) - asking the user twice in a row to confirm the same deletion is
+    // redundant and confusing. That system dialog only ever exists for MediaSource.MEDIA_STORE
+    // items on API 30+ though: below that API level, or for any MediaSource.HIDDEN_FOLDER item
+    // regardless of API level (deleted directly via plain java.io.File.delete, see MediaDeleter),
+    // there's no such system dialog at all - so as soon as the batch contains even a single item
+    // that won't get one, the app's own dialog is shown instead, as the only safety net left for
+    // *that* item. It still covers the whole batch together rather than splitting it, so the user
+    // only ever sees one confirmation, not one per differently-sourced item.
     fun requestDelete(items: List<MediaItem>) {
-        if (MediaDeleter.needsSystemConfirmation(context)) {
+        val everyItemGetsSystemConfirmation = MediaDeleter.needsSystemConfirmation(context) &&
+            items.all { it.source == MediaSource.MEDIA_STORE }
+        if (everyItemGetsSystemConfirmation) {
             performDelete(items)
         } else {
             pendingDeleteItems = items

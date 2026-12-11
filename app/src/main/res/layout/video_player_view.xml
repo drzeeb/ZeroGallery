@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    PlayerView used by VideoPlayer.kt, with its internal video surface forced to a TextureView
+    instead of the default SurfaceView.
+
+    SurfaceView punches a hole through the view hierarchy and renders into its own separate
+    compositor window/layer; that layer is only resized/repositioned asynchronously relative to
+    the rest of the view tree. Inside a Compose HorizontalPager, swiping to the next page while a
+    video is playing recreates/relayouts this AndroidView very quickly, and the SurfaceView's
+    compositor layer briefly lags behind at its *previous* (small, top-left, not-yet-laid-out)
+    bounds - visible as a leftover/duplicated first frame stuck in the top-left corner on top of
+    the correctly-playing video underneath. This only happens while swiping (i.e. while the
+    SurfaceView's bounds are actively changing); opening a video on its own, or swiping back to a
+    video that already fully settled, never exhibits it, matching this surface-resize race.
+
+    TextureView instead renders as a normal part of the view hierarchy's own composited texture
+    (no separate compositor window), so its contents are always resized/positioned in lockstep
+    with the rest of Compose/the view tree - eliminating this class of artifact entirely, at the
+    cost of (here negligible) slightly higher GPU/battery use than a plain SurfaceView.
+-->
+<androidx.media3.ui.PlayerView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/video_player_view"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:surface_type="texture_view" />
+
