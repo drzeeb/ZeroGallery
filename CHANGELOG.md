@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-11
+
 ### Added
 
 - Privacy mode: selecting one or more items and tapping the new lock icon (next to Share in the selection app bar) opens a restricted full-screen viewer showing *only* those items - swiping, zooming and video playback all still work exactly as in the regular detail viewer, but there's no way back to the rest of the gallery from inside it. Exiting (the lock icon, or the back button/gesture) requires the device owner to authenticate with the screen's own fingerprint/face/PIN/pattern/password (`BiometricPrompt`, `PrivacyAuthenticator`) - so if the phone is handed to someone else while Privacy mode is active, they can only ever see the curated set they were shown and can't simply press back to browse the full library. Entering Privacy mode requires a device screen lock to already be set up; survives the app being force-stopped and relaunched (`PrivacySettings`), not just a configuration change, since that's trivially done by anyone holding the phone
@@ -13,6 +15,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - Deleting a `MediaSource.MEDIA_STORE` item while the app already holds the "All files access" special permission (`MANAGE_EXTERNAL_STORAGE`, used for hidden folders) skipped ZeroGallery's own confirmation dialog entirely and deleted it immediately with no confirmation of any kind - on API 30+, `MediaDeleter.needsSystemConfirmation` only checked the SDK level, but Android auto-confirms the system's scoped-storage delete request with no dialog shown at all whenever that permission is already granted. It now also accounts for `Environment.isExternalStorageManager`, so the app's own dialog is shown instead whenever the system won't show one
+
+### Changed
+
+- Dependencies kept current via Renovate: Gradle 9.9.4, Coil 3.7.0, Renovate's own `java-jdk` pin to 25
 
 ### Dependencies
 
@@ -122,7 +128,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - Migrated the default project template from Fragments/Navigation/ViewBinding to a single-activity Jetpack Compose + Material 3 UI
 
-[Unreleased]: https://github.com/drzeeb/ZeroGallery/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/drzeeb/ZeroGallery/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/drzeeb/ZeroGallery/compare/v1.1.1...v1.1.2
+[1.1.1]: https://github.com/drzeeb/ZeroGallery/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/drzeeb/ZeroGallery/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/drzeeb/ZeroGallery/releases/tag/v1.0.0
 

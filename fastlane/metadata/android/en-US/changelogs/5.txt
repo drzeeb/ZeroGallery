@@ -1,0 +1,6 @@
+New: Privacy mode. Select one or more photos/videos and tap the new lock icon
+(next to Share) to open a restricted viewer showing only that selection -
+exiting it again requires your device's own fingerprint/face/PIN/pattern/
+password. Also fixed: deleting a photo while "All files access" was already
+granted could skip the confirmation dialog entirely.
+

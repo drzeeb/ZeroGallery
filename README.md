@@ -19,6 +19,7 @@ No tracking. No internet access. No cloud. Just your media, your control.
 - 📱💻 **Adaptive UI** – responsive layout for phones *and* tablets (dynamic column count, breakpoints)
 - 🔍 **Fullscreen viewer** with swipe navigation (`HorizontalPager`), pinch- and double-tap-to-zoom
 - ▶️ **Video playback** via [Media3/ExoPlayer](https://developer.android.com/media/media3) (Apache 2.0, hardware-accelerated)
+- 🔐 **Privacy mode** – lock a hand-picked selection behind your device's own screen lock (fingerprint/face/PIN/pattern/password) before handing the phone to someone else
 - 🔒 **No `INTERNET` permission** – the app is technically incapable of network access
 
 ## 🚫 Why no internet permission?
@@ -51,6 +52,7 @@ cd ZeroGallery
 - [x] Grouping by date/folder, fast scroll
 - [x] Delete & share photos/videos
 - [x] Hidden (dot-prefixed) folder support via the "All files access" permission
+- [x] Privacy mode: screen-lock-protected viewer for a curated selection
 - [x] Signed release builds, automated release/publish pipeline
 
 See [CHANGELOG.md](CHANGELOG.md) for a detailed history of changes.
