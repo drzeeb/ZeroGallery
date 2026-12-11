@@ -11,7 +11,7 @@ composeBom = "2026.12.00"
 lifecycleRuntimeKtx = "2.11.1"
 lifecycleViewmodelCompose = "2.11.1"
 kotlinxCoroutines = "1.11.0"
-coil = "3.6.3"
+coil = "3.7.0"
 media3 = "1.11.1"
 mockito = "5.25.0"
 
