@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-11
+
+### Changed
+
+- The APK attached to each GitHub Release is now named `ZeroGallery-<version>.apk` (e.g. `ZeroGallery-1.1.1.apk`) instead of the generic, indistinguishable default Gradle output name `app-release.apk` - the `.aab` published alongside it, and anything `publish.yml` downloads from a release, are unaffected
+
+### Fixed
+
+- Deleting a hidden-folder item (`MediaSource.HIDDEN_FOLDER`) on Android 11+ skipped the app's own confirmation dialog entirely, deleting it immediately with no confirmation of any kind - `GalleryRoute.requestDelete` only checked the API level (`MediaDeleter.needsSystemConfirmation`), not whether the items actually being deleted get the system's scoped-storage confirmation dialog at all, which only ever exists for regular `MediaStore` items. It now also shows its own confirmation dialog whenever a batch contains at least one item that won't get a system dialog
+- The gallery grid/detail viewer visibly lagged for a moment after every delete before the deleted item(s) actually disappeared - `MediaStoreRepository.observeMedia()` re-queries both `MediaStore` collections *and* does a full recursive filesystem walk of external storage for hidden folders (`HiddenMediaScanner`) on every single refresh, and a delete triggered two of those in a row (once via its `ContentObserver`, once via an explicit `GalleryViewModel.refresh()`). `GalleryViewModel` now hides just-deleted ids from `uiState` immediately (`onItemsDeleted`), reconciled against the repository's own (slower) confirmation once it arrives, instead of waiting on it
+- Fixed video playback: swiping to the next/previous video mid-playback left a duplicated first-frame artifact stuck in the top-left corner on top of the correctly-playing video underneath - `PlayerView`'s default `SurfaceView` renders into its own separately-composited window, which briefly lagged behind at its previous (small, not-yet-laid-out) bounds while `HorizontalPager` relayouts it. Switched its video surface to a `TextureView` instead (`res/layout/video_player_view.xml`), which is always resized/positioned in lockstep with the rest of the view hierarchy
+
 ## [1.1.0] - 2026-12-11
 
 ### Added

@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioManager
 import android.net.Uri
 import android.provider.Settings
+import android.view.LayoutInflater
 import android.view.Window
 import android.view.WindowManager
 import androidx.compose.animation.AnimatedVisibility
@@ -296,7 +297,11 @@ fun VideoPlayer(
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = {
-                PlayerView(it).apply {
+                // Inflated from res/layout/video_player_view.xml rather than `PlayerView(it)`
+                // directly so its video surface is a TextureView instead of the default
+                // SurfaceView - see that layout's comment for why this avoids a leftover/
+                // duplicated first-frame artifact when swiping between videos in the pager.
+                (LayoutInflater.from(it).inflate(R.layout.video_player_view, null) as PlayerView).apply {
                     player = exoPlayer
                     useController = false
                 }

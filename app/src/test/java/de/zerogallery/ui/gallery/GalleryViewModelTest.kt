@@ -119,6 +119,47 @@ class GalleryViewModelTest {
 
         assertEquals(GalleryUiState.Loading, viewModel.uiState.value)
     }
+
+    @Test
+    fun `onItemsDeleted hides the given ids immediately, before the repository confirms it`() = runTest(mainDispatcherRule.testDispatcher) {
+        val repository = FakeMediaRepository(listOf(item(1), item(2)))
+        val viewModel = GalleryViewModel(repository)
+        val collectJob = viewModel.uiState.onEach { }.launchIn(this)
+        viewModel.onPermissionResult(true)
+
+        viewModel.onItemsDeleted(listOf(1L))
+
+        assertEquals(GalleryUiState.Content(listOf(item(2))), viewModel.uiState.value)
+        collectJob.cancel()
+    }
+
+    @Test
+    fun `onItemsDeleted falls back to Empty once every item is optimistically hidden`() = runTest(mainDispatcherRule.testDispatcher) {
+        val repository = FakeMediaRepository(listOf(item(1)))
+        val viewModel = GalleryViewModel(repository)
+        val collectJob = viewModel.uiState.onEach { }.launchIn(this)
+        viewModel.onPermissionResult(true)
+
+        viewModel.onItemsDeleted(listOf(1L))
+
+        assertEquals(GalleryUiState.Empty, viewModel.uiState.value)
+        collectJob.cancel()
+    }
+
+    @Test
+    fun `a stale pending-removed id is dropped once the repository confirms a different item set`() = runTest(mainDispatcherRule.testDispatcher) {
+        val repository = FakeMediaRepository(listOf(item(1)))
+        val viewModel = GalleryViewModel(repository)
+        val collectJob = viewModel.uiState.onEach { }.launchIn(this)
+        viewModel.onPermissionResult(true)
+        viewModel.onItemsDeleted(listOf(1L))
+
+        // The repository's own (slower) requery now confirms the delete and surfaces a new item.
+        repository.mediaFlow.value = listOf(item(2))
+
+        assertEquals(GalleryUiState.Content(listOf(item(2))), viewModel.uiState.value)
+        collectJob.cancel()
+    }
 }
 
 

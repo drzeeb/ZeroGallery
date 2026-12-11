@@ -78,6 +78,16 @@ jobs:
       - name: Build release bundle & APK
         run: ./gradlew bundleRelease assembleRelease
 
+      - name: Rename release APK for the GitHub Release
+        # app-release.apk is Gradle's generic default output name - meaningless once downloaded
+        # from the Releases page, where it sits alongside every other version's identically-named
+        # file. Renamed to a version-specific name just for the GitHub Release artifact; the
+        # underlying build output (and the .aab, which publish.yml downloads by this exact name)
+        # are left untouched.
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk \
+             "app/build/outputs/apk/release/ZeroGallery-${{ inputs.version_name }}.apk"
+
       - name: Remove decoded keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/release.keystore"
@@ -103,7 +113,7 @@ jobs:
           generate_release_notes: true
           files: |
             app/build/outputs/bundle/release/app-release.aab
-            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/apk/release/ZeroGallery-${{ inputs.version_name }}.apk
 
 
 
