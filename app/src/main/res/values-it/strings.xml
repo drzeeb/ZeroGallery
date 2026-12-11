@@ -36,6 +36,14 @@
     <string name="selection_clear_action">Cancella selezione</string>
     <string name="delete_confirm_title">Eliminare?</string>
     <string name="delete_confirm_dismiss">Annulla</string>
+
+    <string name="privacy_mode_action">Modalità privacy</string>
+    <string name="privacy_mode_unlock_action">Sblocca modalità privacy</string>
+    <string name="privacy_mode_unlock_title">Sblocca modalità privacy</string>
+    <string name="privacy_mode_setup_required_title">Blocco schermo richiesto</string>
+    <string name="privacy_mode_setup_required_body">La modalità privacy richiede prima un blocco schermo del dispositivo (PIN, sequenza, password o impronta digitale), in modo che solo tu possa sbloccarla in seguito. Impostane uno nelle impostazioni, poi riprova.</string>
+    <string name="privacy_mode_setup_required_confirm">Apri impostazioni</string>
+    <string name="privacy_mode_setup_required_dismiss">Annulla</string>
     <plurals name="selection_count">
         <item quantity="one">%d selezionato</item>
         <item quantity="other">%d selezionati</item>

@@ -36,6 +36,14 @@
     <string name="selection_clear_action">Effacer la sélection</string>
     <string name="delete_confirm_title">Supprimer ?</string>
     <string name="delete_confirm_dismiss">Annuler</string>
+
+    <string name="privacy_mode_action">Mode confidentialité</string>
+    <string name="privacy_mode_unlock_action">Déverrouiller le mode confidentialité</string>
+    <string name="privacy_mode_unlock_title">Déverrouiller le mode confidentialité</string>
+    <string name="privacy_mode_setup_required_title">Verrouillage de l\'écran requis</string>
+    <string name="privacy_mode_setup_required_body">Le mode confidentialité nécessite d\'abord un verrouillage d\'écran de l\'appareil (code PIN, schéma, mot de passe ou empreinte digitale), pour que toi seul puisses le déverrouiller ensuite. Configures-en un dans les paramètres, puis réessaie.</string>
+    <string name="privacy_mode_setup_required_confirm">Ouvrir les paramètres</string>
+    <string name="privacy_mode_setup_required_dismiss">Annuler</string>
     <plurals name="selection_count">
         <item quantity="one">%d sélectionné</item>
         <item quantity="other">%d sélectionnés</item>

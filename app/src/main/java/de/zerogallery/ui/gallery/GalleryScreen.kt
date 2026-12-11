@@ -2,6 +2,7 @@ package de.zerogallery.ui.gallery
 
 import android.app.Activity
 import android.content.Intent
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Share
@@ -58,6 +60,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import de.zerogallery.R
@@ -67,7 +70,11 @@ import de.zerogallery.domain.model.MediaItem
 import de.zerogallery.domain.model.MediaSource
 import de.zerogallery.ui.detail.MediaDetailScreen
 import de.zerogallery.ui.permission.MediaPermissions
+import de.zerogallery.ui.privacy.PrivacyAuthenticator
+import de.zerogallery.ui.privacy.PrivacySettings
+import de.zerogallery.ui.privacy.PrivacyViewerScreen
 import de.zerogallery.ui.theme.ZeroGalleryWordmark
+import de.zerogallery.ui.util.findActivity
 import de.zerogallery.ui.util.rememberWindowWidthSizeClass
 
 /**
@@ -126,6 +133,15 @@ fun GalleryRoute(viewModel: GalleryViewModel) {
     var selectedIds by rememberSaveable(stateSaver = listSaver(save = { it.toList() }, restore = { it.toSet() })) {
         mutableStateOf(emptySet<Long>())
     }
+    // Seeded from PrivacySettings (persisted across full app restarts, not just this activity's
+    // own saved state - see its class doc for why that's essential here specifically) rather than
+    // always starting out inactive.
+    var privacyModeActive by rememberSaveable { mutableStateOf(PrivacySettings.isActive(context)) }
+    var privacyItemIds by rememberSaveable(stateSaver = listSaver(save = { it.toList() }, restore = { it.toSet() })) {
+        mutableStateOf(PrivacySettings.loadItemIds(context))
+    }
+    var showPrivacyModeSetupRequired by rememberSaveable { mutableStateOf(false) }
+    val activity = context.findActivity() as? FragmentActivity
     var pendingDeleteItems by remember { mutableStateOf<List<MediaItem>?>(null) }
     // Stashed by performDelete() for the MEDIA_STORE items of a batch that still needs the
     // system's own scoped-storage confirmation (see createDeleteRequest) - deleteRequestLauncher's
@@ -208,6 +224,41 @@ fun GalleryRoute(viewModel: GalleryViewModel) {
     }
 
 
+    // Enters Privacy mode (see PrivacyViewerScreen), restricted to exactly the currently selected
+    // items. Requires a device screen lock to already be set up (PrivacyAuthenticator
+    // .canAuthenticate) *before* letting it be entered at all - if it could be entered without one,
+    // there would be no way to require authentication to exit it again either, making the whole
+    // feature a no-op bypassable by simply pressing back.
+    val privacyModeUnlockTitle = stringResource(R.string.privacy_mode_unlock_title)
+    fun enterPrivacyMode(items: List<MediaItem>) {
+        if (activity != null && PrivacyAuthenticator.canAuthenticate(context)) {
+            val ids = items.map { it.id }.toSet()
+            PrivacySettings.activate(context, ids)
+            privacyItemIds = ids
+            privacyModeActive = true
+            selectedIds = emptySet()
+        } else {
+            showPrivacyModeSetupRequired = true
+        }
+    }
+
+    // Shows the system biometric/device-credential prompt (PrivacyAuthenticator) and only actually
+    // exits Privacy mode once the device owner authenticates - a cancelled/failed prompt leaves
+    // Privacy mode exactly as it was, with no other way out.
+    fun requestExitPrivacyMode() {
+        val currentActivity = activity ?: return
+        PrivacyAuthenticator.authenticate(
+            activity = currentActivity,
+            title = privacyModeUnlockTitle,
+            onSuccess = {
+                privacyModeActive = false
+                privacyItemIds = emptySet()
+                PrivacySettings.deactivate(context)
+            },
+            onError = { /* cancelled or failed - Privacy mode simply stays active. */ },
+        )
+    }
+
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
         viewModel.onPermissionResult(MediaPermissions.hasAll(context))
         viewModel.refresh()
@@ -220,6 +271,16 @@ fun GalleryRoute(viewModel: GalleryViewModel) {
                 allFilesAccessLauncher.launch(MediaPermissions.allFilesAccessSettingsIntent(context))
             },
             onDismiss = { showAllFilesAccessRationale = false },
+        )
+    }
+
+    if (showPrivacyModeSetupRequired) {
+        PrivacyModeSetupRequiredDialog(
+            onConfirm = {
+                showPrivacyModeSetupRequired = false
+                context.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+            },
+            onDismiss = { showPrivacyModeSetupRequired = false },
         )
     }
 
@@ -271,12 +332,29 @@ fun GalleryRoute(viewModel: GalleryViewModel) {
     // while the folder picker's *contents* screen is actually showing, i.e. not while the detail
     // viewer is open on top of it, which handles back for itself (see MediaDetailScreen's own
     // BackHandler).
-    BackHandler(enabled = selectedIndex == null && (selectedIds.isNotEmpty() || selectedFolderLabel != null)) {
+    BackHandler(
+        enabled = !privacyModeActive && selectedIndex == null && (selectedIds.isNotEmpty() || selectedFolderLabel != null),
+    ) {
         if (selectedIds.isNotEmpty()) {
             selectedIds = emptySet()
         } else {
             selectedFolderLabel = null
         }
+    }
+
+    if (privacyModeActive) {
+        val privacyItems = remember(contentState, privacyItemIds) {
+            if (contentState is GalleryUiState.Content) {
+                contentState.items.filter { it.id in privacyItemIds }
+            } else {
+                emptyList()
+            }
+        }
+        PrivacyViewerScreen(
+            items = privacyItems,
+            onUnlockRequested = { requestExitPrivacyMode() },
+        )
+        return
     }
 
     val index = selectedIndex
@@ -330,6 +408,7 @@ fun GalleryRoute(viewModel: GalleryViewModel) {
                 context.startActivity(Intent.createChooser(MediaSharer.shareIntent(context, selectedItems), null))
             },
             onDeleteSelected = { requestDelete(selectedItems) },
+            onEnterPrivacyMode = { enterPrivacyMode(selectedItems) },
         )
     }
 }
@@ -372,6 +451,7 @@ private fun GalleryScreen(
     onClearSelection: () -> Unit,
     onShareSelected: () -> Unit,
     onDeleteSelected: () -> Unit,
+    onEnterPrivacyMode: () -> Unit,
 ) {
     val windowWidthSizeClass = rememberWindowWidthSizeClass()
     val isFolderPicker = groupingMode == MediaGroupingMode.FOLDER && selectedFolderLabel == null
@@ -418,6 +498,12 @@ private fun GalleryScreen(
                 },
                 actions = {
                     if (isSelectionMode) {
+                        IconButton(onClick = onEnterPrivacyMode) {
+                            Icon(
+                                imageVector = Icons.Filled.Lock,
+                                contentDescription = stringResource(R.string.privacy_mode_action),
+                            )
+                        }
                         IconButton(onClick = onShareSelected) {
                             Icon(
                                 imageVector = Icons.Filled.Share,
@@ -610,6 +696,33 @@ private fun AllFilesAccessRationaleDialog(onConfirm: () -> Unit, onDismiss: () -
     )
 }
 
+
+/**
+ * Explains why Privacy mode (see [de.zerogallery.ui.privacy.PrivacyViewerScreen]) can't be entered
+ * yet: it requires a device screen lock (PIN/pattern/password or biometric, see
+ * [de.zerogallery.ui.privacy.PrivacyAuthenticator.canAuthenticate]) to already be set up, so it has
+ * something to actually require again before letting the owner exit it - without one, there would
+ * be no way to require authentication to exit, making the whole feature pointless (anyone could
+ * simply press back to get straight back to the full gallery).
+ */
+@Composable
+private fun PrivacyModeSetupRequiredDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.privacy_mode_setup_required_title)) },
+        text = { Text(stringResource(R.string.privacy_mode_setup_required_body)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.privacy_mode_setup_required_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.privacy_mode_setup_required_dismiss))
+            }
+        },
+    )
+}
 
 /**
  * Confirms a permanent delete before it happens - the only safety net for
