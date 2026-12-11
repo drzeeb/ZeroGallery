@@ -1,0 +1,6 @@
+Wartungs-Release: Dunkle Video-Vorschaubilder wählen jetzt automatisch ein helleres Bild
+weiter im Video, versteckte Ordner nutzen wieder die einfachere Berechtigung „Zugriff auf
+alle Dateien" (kein Ordner-Picker mehr nötig), und das Löschen von Elementen in versteckten
+Ordnern ist jetzt robuster. Abhängigkeiten aktualisiert (AGP, Kotlin, AndroidX, Compose,
+Coil, Media3) und alle verbliebenen Lint-Warnungen behoben.
+

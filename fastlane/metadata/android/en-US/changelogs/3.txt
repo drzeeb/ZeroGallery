@@ -1,0 +1,5 @@
+Maintenance release: dark video thumbnails now auto-pick a brighter frame further into the
+clip, hidden folders switch back to the simpler "All files access" permission (no more
+per-folder picking), and faster/safer deletes of hidden-folder items. Updated dependencies
+(AGP, Kotlin, AndroidX, Compose, Coil, Media3) and fixed all remaining lint warnings.
+
