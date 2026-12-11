@@ -1,0 +1,7 @@
+Neu: Privacy Mode. Wähle ein oder mehrere Fotos/Videos aus und tippe auf das
+neue Schloss-Symbol (neben "Teilen"), um eine eingeschränkte Ansicht zu
+öffnen, die nur diese Auswahl zeigt - zum Verlassen ist der Fingerabdruck,
+das Gesicht, die PIN, das Muster oder Passwort deines Geräts nötig. Außerdem
+behoben: Beim Löschen eines Fotos konnte der Bestätigungsdialog übersprungen
+werden, wenn bereits "Zugriff auf alle Dateien" erteilt war.
+
