@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
 ### Added
 
 - Video grid/folder-cover thumbnails that would otherwise show an almost entirely black frame (some clips genuinely open on a black/fade-in frame, e.g. a flash going off or footage starting in a dark room) are now detected (`VideoThumbnailPicker.isMostlyBlack`, a coarse pixel-sampling heuristic) and replaced with an alternative frame decoded further into the clip (10%/25%/50% of its duration) instead - only ever attempted for videos, and only once the first candidate frame actually looks black, so this adds no overhead to the common case of a perfectly fine thumbnail
@@ -96,6 +98,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - Migrated the default project template from Fragments/Navigation/ViewBinding to a single-activity Jetpack Compose + Material 3 UI
 
-[Unreleased]: https://github.com/drzeeb/ZeroGallery/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/drzeeb/ZeroGallery/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/drzeeb/ZeroGallery/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/drzeeb/ZeroGallery/releases/tag/v1.0.0
 

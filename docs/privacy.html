@@ -79,6 +79,14 @@
           <td>The legacy equivalent of the permissions above, used only on older Android
             versions that don't yet support the granular media permissions.</td>
         </tr>
+        <tr>
+          <td><code>MANAGE_EXTERNAL_STORAGE</code><br /><span style="color:var(--text-muted)">("All files access", optional)</span></td>
+          <td>Only requested if you turn on the "show hidden folders" toggle, to let the app find
+            dot-prefixed folders that Android's <code>MediaStore</code> never indexes (a
+            convention some vault/messaging apps use to hide their media). Never requested
+            otherwise, and never used to read, upload or transmit anything beyond showing that
+            local content in the gallery grid.</td>
+        </tr>
       </tbody>
     </table>
     <p>
