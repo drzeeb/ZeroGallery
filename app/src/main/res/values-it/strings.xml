@@ -39,18 +39,22 @@
     <plurals name="selection_count">
         <item quantity="one">%d selezionato</item>
         <item quantity="other">%d selezionati</item>
+        <item quantity="many">%d selezionati</item>
     </plurals>
     <plurals name="delete_confirm_body">
         <item quantity="one">Questo elemento verrà eliminato definitivamente.</item>
         <item quantity="other">Questi %d elementi verranno eliminati definitivamente.</item>
+        <item quantity="many">Questi %d elementi verranno eliminati definitivamente.</item>
     </plurals>
     <plurals name="delete_confirm_action">
         <item quantity="one">Elimina</item>
         <item quantity="other">Elimina %d</item>
+        <item quantity="many">Elimina %d</item>
     </plurals>
 
     <plurals name="media_folder_item_count">
         <item quantity="one">%d elemento</item>
         <item quantity="other">%d elementi</item>
+        <item quantity="many">%d elementi</item>
     </plurals>
 </resources>

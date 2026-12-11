@@ -10,5 +10,16 @@
     <issue id="UnsafeOptInUsageError">
         <option name="opt-in" value="androidx.media3.common.util.UnstableApi" />
     </issue>
+
+    <!--
+        "Selected Photo Access" (Android 14+) lets the user grant READ_MEDIA_IMAGES/VIDEO for only
+        a hand-picked subset of their library instead of all of it. ZeroGallery is a full gallery
+        app whose entire purpose is browsing everything on the device - there's no sensible
+        reduced-functionality mode to fall back to if the user picks only a handful of items, so
+        there's nothing to "handle" here: MediaStoreRepository would just show that handful and
+        look broken. A full "all or nothing" permission (as already requested via MediaPermissions)
+        is the only correct choice for this app's actual use case.
+    -->
+    <issue id="SelectedPhotoAccess" severity="ignore" />
 </lint>
 

@@ -1,7 +1,9 @@
 package de.zerogallery.ui.util
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.toSize
 
 /**
  * Window width size classes following Material Design 3's breakpoints
@@ -24,10 +26,16 @@ fun windowWidthSizeClassOf(widthDp: Int): WindowWidthSizeClass = when {
     else -> WindowWidthSizeClass.EXPANDED
 }
 
-/** Reads the current window width from [LocalConfiguration] and classifies it. */
+/**
+ * Reads the current window's width and classifies it. Uses [LocalWindowInfo]'s pixel-based
+ * `containerSize` rather than `Configuration.screenWidthDp` - the latter reflects the whole
+ * device/activity window rather than this composition's actual container, which can disagree in
+ * multi-window/split-screen (lint's `ConfigurationScreenWidthHeight` flags exactly this).
+ */
 @Composable
 fun rememberWindowWidthSizeClass(): WindowWidthSizeClass {
-    val widthDp = LocalConfiguration.current.screenWidthDp
+    val containerSize = LocalWindowInfo.current.containerSize
+    val widthDp = with(LocalDensity.current) { containerSize.toSize().width.toDp().value.toInt() }
     return windowWidthSizeClassOf(widthDp)
 }
 
