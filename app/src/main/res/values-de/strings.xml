@@ -36,6 +36,14 @@
     <string name="selection_clear_action">Auswahl aufheben</string>
     <string name="delete_confirm_title">Löschen?</string>
     <string name="delete_confirm_dismiss">Abbrechen</string>
+
+    <string name="privacy_mode_action">Privatsphäre-Modus</string>
+    <string name="privacy_mode_unlock_action">Privatsphäre-Modus entsperren</string>
+    <string name="privacy_mode_unlock_title">Privatsphäre-Modus entsperren</string>
+    <string name="privacy_mode_setup_required_title">Bildschirmsperre erforderlich</string>
+    <string name="privacy_mode_setup_required_body">Der Privatsphäre-Modus benötigt zuerst eine eingerichtete Bildschirmsperre (PIN, Muster, Passwort oder Fingerabdruck), damit nur du ihn später wieder entsperren kannst. Richte eine in den Einstellungen ein und versuche es dann erneut.</string>
+    <string name="privacy_mode_setup_required_confirm">Einstellungen öffnen</string>
+    <string name="privacy_mode_setup_required_dismiss">Abbrechen</string>
     <plurals name="selection_count">
         <item quantity="one">%d ausgewählt</item>
         <item quantity="other">%d ausgewählt</item>

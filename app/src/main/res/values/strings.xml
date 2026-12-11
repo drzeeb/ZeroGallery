@@ -36,6 +36,14 @@
     <string name="selection_clear_action">Clear selection</string>
     <string name="delete_confirm_title">Delete?</string>
     <string name="delete_confirm_dismiss">Cancel</string>
+
+    <string name="privacy_mode_action">Privacy mode</string>
+    <string name="privacy_mode_unlock_action">Unlock Privacy mode</string>
+    <string name="privacy_mode_unlock_title">Unlock Privacy mode</string>
+    <string name="privacy_mode_setup_required_title">Screen lock required</string>
+    <string name="privacy_mode_setup_required_body">Privacy mode needs a device screen lock (PIN, pattern, password or fingerprint) set up first, so only you can unlock it again afterwards. Set one up in Settings, then try again.</string>
+    <string name="privacy_mode_setup_required_confirm">Open settings</string>
+    <string name="privacy_mode_setup_required_dismiss">Cancel</string>
     <plurals name="selection_count">
         <item quantity="one">%d selected</item>
         <item quantity="other">%d selected</item>

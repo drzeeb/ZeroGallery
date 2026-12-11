@@ -37,6 +37,14 @@
     <string name="selection_clear_action">Auswiel läschen</string>
     <string name="delete_confirm_title">Läschen?</string>
     <string name="delete_confirm_dismiss">Ofbriechen</string>
+
+    <string name="privacy_mode_action">Privatsphär-Modus</string>
+    <string name="privacy_mode_unlock_action">Privatsphär-Modus entspären</string>
+    <string name="privacy_mode_unlock_title">Privatsphär-Modus entspären</string>
+    <string name="privacy_mode_setup_required_title">Bildschiermspär néideg</string>
+    <string name="privacy_mode_setup_required_body">De Privatsphär-Modus brauch fir d\'éischt eng agestallte Bildschiermspär (PIN, Muster, Passwuert oder Fangerofdrock), fir datt just du en duerno rëm kanns entspären. Riicht eng an den Astellungen an, a probéier et dann nees.</string>
+    <string name="privacy_mode_setup_required_confirm">Astellunge opmaachen</string>
+    <string name="privacy_mode_setup_required_dismiss">Ofbriechen</string>
     <plurals name="selection_count">
         <item quantity="one">%d ausgewielt</item>
         <item quantity="other">%d ausgewielt</item>

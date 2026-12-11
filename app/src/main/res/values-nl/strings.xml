@@ -36,6 +36,14 @@
     <string name="selection_clear_action">Selectie wissen</string>
     <string name="delete_confirm_title">Verwijderen?</string>
     <string name="delete_confirm_dismiss">Annuleren</string>
+
+    <string name="privacy_mode_action">Privacymodus</string>
+    <string name="privacy_mode_unlock_action">Privacymodus ontgrendelen</string>
+    <string name="privacy_mode_unlock_title">Privacymodus ontgrendelen</string>
+    <string name="privacy_mode_setup_required_title">Schermvergrendeling vereist</string>
+    <string name="privacy_mode_setup_required_body">Privacymodus vereist eerst een ingestelde schermvergrendeling (pincode, patroon, wachtwoord of vingerafdruk), zodat alleen jij hem daarna weer kunt ontgrendelen. Stel er een in via Instellingen en probeer het opnieuw.</string>
+    <string name="privacy_mode_setup_required_confirm">Instellingen openen</string>
+    <string name="privacy_mode_setup_required_dismiss">Annuleren</string>
     <plurals name="selection_count">
         <item quantity="one">%d geselecteerd</item>
         <item quantity="other">%d geselecteerd</item>

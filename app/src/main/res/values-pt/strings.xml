@@ -36,6 +36,14 @@
     <string name="selection_clear_action">Limpar seleção</string>
     <string name="delete_confirm_title">Eliminar?</string>
     <string name="delete_confirm_dismiss">Cancelar</string>
+
+    <string name="privacy_mode_action">Modo de privacidade</string>
+    <string name="privacy_mode_unlock_action">Desbloquear modo de privacidade</string>
+    <string name="privacy_mode_unlock_title">Desbloquear modo de privacidade</string>
+    <string name="privacy_mode_setup_required_title">Bloqueio de ecrã necessário</string>
+    <string name="privacy_mode_setup_required_body">O modo de privacidade precisa primeiro de um bloqueio de ecrã do dispositivo (PIN, padrão, palavra-passe ou impressão digital), para que só tu o possas desbloquear depois. Configura um nas Definições e tenta novamente.</string>
+    <string name="privacy_mode_setup_required_confirm">Abrir definições</string>
+    <string name="privacy_mode_setup_required_dismiss">Cancelar</string>
     <plurals name="selection_count">
         <item quantity="one">%d selecionado</item>
         <item quantity="other">%d selecionados</item>
